@@ -22,33 +22,24 @@ class HomeShell extends StatelessWidget {
         onDestinationSelected: _go,
         height: 64,
         destinations: const [
-          NavigationDestination(
-            icon: Icon(Icons.calendar_view_week_outlined),
-            selectedIcon: Icon(Icons.calendar_view_week),
-            label: 'Распоред',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.forum_outlined),
-            selectedIcon: Icon(Icons.forum),
-            label: 'Консултации',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.assignment_outlined),
-            selectedIcon: Icon(Icons.assignment),
-            label: 'Испити',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.event_note_outlined),
-            selectedIcon: Icon(Icons.event_note),
-            label: 'Мој Распоред',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.map_outlined),
-            selectedIcon: Icon(Icons.map),
-            label: 'Карта',
-          ),
+          NavigationDestination(icon: _NavIcon('assets/nav_schedule.png'),      label: 'Распоред'),
+          NavigationDestination(icon: _NavIcon('assets/nav_consultations.png'), label: 'Консултации'),
+          NavigationDestination(icon: _NavIcon('assets/nav_exams.png'),         label: 'Испити'),
+          NavigationDestination(icon: _NavIcon('assets/nav_myschedule.png'),    label: 'Мој Распоред'),
+          NavigationDestination(icon: _NavIcon('assets/nav_map.png'),           label: 'Карта'),
         ],
       ),
     );
+  }
+}
+
+/// Bottom-nav icon rendered from a bundled PNG asset.
+class _NavIcon extends StatelessWidget {
+  final String asset;
+  const _NavIcon(this.asset);
+
+  @override
+  Widget build(BuildContext context) {
+    return Image.asset(asset, width: 24, height: 24, fit: BoxFit.contain);
   }
 }

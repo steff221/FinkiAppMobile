@@ -29,6 +29,11 @@ flutter:
   uses-material-design: true
   assets:
     - assets/finki_logo.png
+    - assets/nav_schedule.png
+    - assets/nav_consultations.png
+    - assets/nav_exams.png
+    - assets/nav_myschedule.png
+    - assets/nav_map.png
 
 flutter_native_splash:
   color: "#00265C"

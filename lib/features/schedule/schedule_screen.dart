@@ -515,6 +515,15 @@ class _AddEntrySheetState extends ConsumerState<_AddEntrySheet> {
   String _fmt(TimeOfDay t) =>
       '${t.hour.toString().padLeft(2, '0')}:${t.minute.toString().padLeft(2, '0')}';
 
+  TimeOfDay? _parseTime(String hhmm) {
+    final p = hhmm.split(':');
+    if (p.length < 2) return null;
+    final h = int.tryParse(p[0]);
+    final m = int.tryParse(p[1]);
+    if (h == null || m == null) return null;
+    return TimeOfDay(hour: h, minute: m);
+  }
+
   Future<void> _pickTime(bool isStart) async {
     final picked = await showTimePicker(
       context: context,
@@ -544,7 +553,30 @@ class _AddEntrySheetState extends ConsumerState<_AddEntrySheet> {
           .toSet()
           .toList()
         ..sort();
-      if (mounted) setState(() { _subjectTeachers = names; _loadingTeachers = false; });
+      // Auto-fill day, time, room and teacher from the subject's first real session.
+      final sorted = [...slots]..sort((a, b) => a.dayOfWeek != b.dayOfWeek
+          ? a.dayOfWeek.compareTo(b.dayOfWeek)
+          : a.start.compareTo(b.start));
+      final first = sorted.isEmpty ? null : sorted.first;
+      if (mounted) {
+        setState(() {
+          _subjectTeachers = names;
+          _loadingTeachers = false;
+          if (first != null) {
+            if (first.dayOfWeek >= 0 && first.dayOfWeek <= 4) _day = first.dayOfWeek;
+            final s = _parseTime(first.start);
+            final e = _parseTime(first.end);
+            if (s != null) _start = s;
+            if (e != null) _end = e;
+            final room = first.classroom?.name;
+            if (room != null && room.isNotEmpty) _roomCtrl.text = room;
+            final teacher = first.teachers
+                .map((t) => t.displayName)
+                .firstWhere((n) => n.isNotEmpty, orElse: () => '');
+            if (teacher.isNotEmpty) _selectedTeacher = teacher;
+          }
+        });
+      }
     } catch (_) {
       if (mounted) setState(() => _loadingTeachers = false);
     }
@@ -648,6 +680,10 @@ class _AddEntrySheetState extends ConsumerState<_AddEntrySheet> {
     }
 
     return Autocomplete<String>(
+      // Rebuild with the auto-filled teacher when subject/teacher changes
+      key: ValueKey('teacher-$_selectedSubject-$_selectedTeacher'),
+      initialValue:
+          _selectedTeacher != null ? TextEditingValue(text: _selectedTeacher!) : null,
       optionsBuilder: (text) {
         final q = text.text.toLowerCase();
         if (q.isEmpty) return options;
